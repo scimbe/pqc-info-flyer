@@ -2,7 +2,7 @@ name: Flyer bauen und veröffentlichen
 
 # Baut bei jeder Änderung am Inhalt oder am Layout:
 #   pqc-info-flyer.md -> LaTeX -> PDF (Pandoc + pdflatex)
-# Prüft das Ziel (Seite 1 Flyer, Seite 2 Schutzziele, Seite 3 Quellen, DIN A4) und veröffentlicht
+# Prüft das Ziel (S. 1 Flyer, S. 2 Schutzziele, S. 3 Konsequenzen, S. 4 Quellen, DIN A4) und veröffentlicht
 # ein Release mit festen Dateinamen. Dadurch zeigt der Permalink
 #   https://github.com/<owner>/<repo>/releases/latest/download/pqc-info-flyer.pdf
 # immer auf die aktuelle Fassung.

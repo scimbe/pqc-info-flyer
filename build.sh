@@ -3,14 +3,15 @@
 # Prueft danach das Ziel des Flyers:
 #   Seite 1 = alle wesentlichen Punkte auf einer DIN-A4-Seite,
 #   Seite 2 = Bedeutung fuer Vertraulichkeit, Integritaet, Identitaet,
-#   Seite 3 = nur die wesentlichen Quellen.
-# Laeuft eine Seite ueber, entstehen mehr als 3 Seiten und der Build schlaegt fehl.
+#   Seite 3 = Konsequenzen (Massnahmen),
+#   Seite 4 = nur die wesentlichen Quellen.
+# Laeuft eine Seite ueber, entstehen mehr als 4 Seiten und der Build schlaegt fehl.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 NAME="pqc-info-flyer"
 OUT="build"
-SOLL_SEITEN=3
+SOLL_SEITEN=4
 VERSION="${FLYER_VERSION:-lokaler Build $(date +%Y-%m-%d)}"
 
 mkdir -p "$OUT"
@@ -39,7 +40,7 @@ FORMAT=$(pdfinfo "$NAME.pdf" | awk -F': *' '/^Page size:/ {print $2}')
 echo "Seiten: $PAGES | Format: $FORMAT"
 
 if [ "$PAGES" -ne "$SOLL_SEITEN" ]; then
-  echo "FEHLER: Ziel verfehlt. Erwartet: Seite 1 Flyer, Seite 2 Schutzziele, Seite 3 Quellen (= $SOLL_SEITEN Seiten), erzeugt: $PAGES Seiten." >&2
+  echo "FEHLER: Ziel verfehlt. Erwartet: Seite 1 Flyer, Seite 2 Schutzziele, Seite 3 Konsequenzen, Seite 4 Quellen (= $SOLL_SEITEN Seiten), erzeugt: $PAGES Seiten." >&2
   echo "Eine Seite ist zu lang, wenn der naechste Teil nicht auf der folgenden Seite beginnt. Bitte Text kuerzen, nicht die Schrift verkleinern." >&2
   exit 1
 fi

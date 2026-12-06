@@ -19,9 +19,9 @@
 
 Alle wesentlichen Punkte stehen auf **einer DIN-A4-Seite** (Seite 1). Seite 2 erklärt für
 fachnahe Leser, was die Lage für **Vertraulichkeit, Integrität und Identität** bedeutet. Seite 3
-enthält nur die wesentlichen Quellen. Der Build prüft dieses Ziel automatisch: Läuft eine Seite
-über, entstehen mehr als drei Seiten und der Build schlägt fehl. Gekürzt wird der Text, nicht die
-Schrift (11 pt).
+fasst die **Konsequenzen** als Maßnahmenliste zusammen, Seite 4 enthält nur die wesentlichen
+Quellen. Der Build prüft dieses Ziel automatisch: Läuft eine Seite über, entstehen mehr als vier
+Seiten und der Build schlägt fehl. Gekürzt wird der Text, nicht die Schrift (11 pt).
 
 ## Inhalt in Kürze
 
@@ -35,6 +35,10 @@ Schrift (11 pt).
 - **Schutzziele (Seite 2):** Rückwirkend trifft es nur die Vertraulichkeit; Integrität und
   Identität fallen erst mit praktikablen Fälschungen, dann aber umfassend. Die Identität ist die
   Voraussetzung der beiden anderen Ziele.
+- **Konsequenzen (Seite 3):** Inventar und Zuständigkeit, Umstellung hybrid statt rein mit
+  Krypto-Agilität, Legacy-Systeme ersetzen oder befristet kapseln, Altdaten umschlüsseln und alte
+  Schlüssel vernichten, Geheimnisse rotieren, Vertrauensanker vorziehen, Beweiskraft von Archiven
+  erhalten, Beschaffung und Lieferkette, Notfallplan für Szenario A.
 
 ## Aufbau des Repositorys
 
@@ -44,7 +48,7 @@ Schrift (11 pt).
 | `QUELLEN.md` | Vollständige Quellenliste mit Einordnung |
 | `tex/flyer-template.tex` | Pandoc-Vorlage: Layout, DIN A4, 11 pt |
 | `tex/seitenumbruch.lua` | Macht aus `<!-- neue-seite -->` im Markdown einen Seitenumbruch |
-| `build.sh` | Markdown → LaTeX → PDF, prüft 3 Seiten im Format DIN A4 |
+| `build.sh` | Markdown → LaTeX → PDF, prüft 4 Seiten im Format DIN A4 |
 | `.github/workflows/build.yml` | Baut bei jedem Push auf `main` und veröffentlicht ein Release |
 
 ## Prozess

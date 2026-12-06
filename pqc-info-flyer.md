@@ -3,7 +3,7 @@ title: "KI-gestützte Kryptoanalyse: Lage und Ziele bis Mitte 2027"
 author: "Prof. Dr. Martin Becke, HAW Hamburg -- mit Unterstützung von Claude (Anthropic)"
 date: "Stichtag 6.12.2026"
 lang: de-DE
-status: "**Nur zur Information -- noch nicht reviewed.** Szenario-Annahmen, keine bestätigten Angriffsdaten. Ziel: das Wesentliche auf einer DIN-A4-Seite; Seite 2: Schutzziele, Seite 3: Quellen. Aktuell: [github.com/scimbe/pqc-info-flyer](https://github.com/scimbe/pqc-info-flyer)"
+status: "**Nur zur Information -- noch nicht reviewed.** Szenario-Annahmen, keine bestätigten Angriffsdaten. Ziel: das Wesentliche auf einer DIN-A4-Seite; S. 2: Schutzziele, S. 3: Konsequenzen, S. 4: Quellen. Aktuell: [github.com/scimbe/pqc-info-flyer](https://github.com/scimbe/pqc-info-flyer)"
 ---
 
 ## Sachstand am Stichtag
@@ -28,7 +28,7 @@ X25519MLKEM768 (RFC 10024) ist Standard in Chrome, Firefox, Safari 26, OpenSSL 3
 
 Klassisch geschützte Mitschnitte sind rückwirkend nicht zu retten; laut NSA wird bereits gesammelt. WireGuard beruht auf X25519 (der Entwickler rät zum 256-Bit-PSK, v2 ist in Arbeit). TLS 1.2 hat keinen standardisierten PQ-Schlüsselaustausch; OpenSSH ist seit Version 9.0 hybrid.
 
-**Ziel Mitte 2027:** Inventar fertig (EU: Ende 2026); SSH nur hybrid; WireGuard mit PSK; Legacy hinter PQ-fähigen Gateways; klassisch übertragene Geheimnisse rotiert.
+**Ziel Mitte 2027:** Inventar fertig (EU: Ende 2026); SSH nur hybrid; WireGuard mit PSK; Legacy befristet hinter PQ-fähigen Gateways; klassisch übertragene Geheimnisse rotiert.
 
 ## 3 · Signaturen -- der kritische Pfad
 
@@ -74,6 +74,24 @@ Unwiderruflich rückwirkend trifft es nur die Vertraulichkeit. Integrität und I
 
 <!-- neue-seite -->
 
+## Konsequenzen: Was jetzt zu tun ist
+
+1. **Inventar zuerst, Verantwortliche benennen.** Ohne Kryptoinventar (Verfahren, Schlüssel, Lebensdauer, Hersteller, Abhängigkeiten) und klare Zuständigkeit ist keine Migration planbar. EU-Frist für Inventar und erste Schritte: Ende 2026.
+2. **Aktuelle Systeme auf die neuen Standards umstellen, hybrid statt rein.** Schlüsselaustausch mit ML-KEM (FIPS 203) plus klassischem Partner, bei hohem Schutzbedarf mit P-384 statt X25519; Signaturen mit ML-DSA (FIPS 204) oder hashbasiert (SLH-DSA, LMS/XMSS). Wo PQ-Signaturen noch fehlen, übergangsweise RSA-3072 oder P-384. Dauerhaft entscheidend ist Krypto-Agilität: Verfahren müssen per Konfiguration austauschbar sein, denn die nächste Schwäche kann jedes Verfahren treffen, auch die neuen.
+3. **Legacy-Systeme erfassen, ersetzen oder befristet kapseln.** Ein PQ-fähiger Tunnel (IPsec/IKEv2 oder TLS 1.3 mit ML-KEM, WireGuard mit PSK) schützt nur die Strecke zwischen den Tunnelenden vor Mitschnitten. Signaturen, Firmware und gespeicherte Daten des Altsystems bleiben klassisch, und die Strecke bis zum Tunnelende muss lokal geschützt sein. Der Tunnel ist daher eine Brücke mit Enddatum, ergänzt um Segmentierung und die Erkennung schwacher Kryptografie im Netz.
+4. **Altdaten und altes Schlüsselmaterial bewerten.** Gefährdet sind Daten, deren Schlüssel klassisch verpackt oder ausgetauscht wurden (z. B. PGP, S/MIME, Backups mit Public-Key-Verschlüsselung); rein symmetrisch mit AES-256 verschlüsselte Bestände stehen nicht auf der NSA-Liste. Eigene Bestände mit neuem Datenschlüssel und PQ-fähiger Verpackung umschlüsseln, danach alte Schlüssel und Kopien einschließlich Backups vernichten; Aufbewahrungspflichten beachten. Grenze: Was bereits übertragen oder bei Dritten gespeichert ist, lässt sich nicht zurückholen und gilt als potenziell offengelegt.
+5. **Geheimnisse rotieren.** Passwörter, API-Tokens und Langzeitschlüssel ersetzen, die je über rein klassisch geschützte Kanäle liefen.
+6. **Vertrauensanker vorziehen.** PQ-Wurzel- und Herstellerschlüssel jetzt über die noch vertrauenswürdigen Update-Kanäle verteilen, Firmware doppelt signieren, P-256-CA-Ketten vor dem 15.03.2027 ersetzen, nicht aktualisierbare Hardware-Anker in den Austausch einplanen.
+7. **Beweiskraft signierter Archive erhalten.** Rechtzeitig nachsignieren oder neu zeitstempeln (z. B. nach BSI TR-03125, TR-ESOR).
+8. **Beschaffung und Lieferkette.** Nur noch Produkte mit PQ-Fähigkeit und austauschbarer Kryptografie beschaffen; Dienstleister nach ihrem PQ-Stand fragen (NSA-Fragenkatalog vom 4.11.2026).
+9. **Notfallplan für Szenario A.** Vorab festlegen, was am Tag einer Veröffentlichung geschieht: Schlüssel sperren und rotieren, Übergangsverfahren aktivieren, nicht migrierte Altsysteme trennen.
+
+**Reihenfolge bis Mitte 2027:** 1 sofort; 2, 3 und 6 parallel, weil Vertrauensanker den längsten Vorlauf haben; 4, 5 und 7 laufend; 8 und 9 sofort festlegen.
+
+**Abhängigkeit vom Szenario:** In Szenario A entscheidet das Tempo bei allen Punkten. In Szenario B haben langlebige Vertrauensanker (6) und lange vertrauliche Altdaten (4) Vorrang, weil sich der hohe Rechenaufwand dort am meisten lohnt.
+
+<!-- neue-seite -->
+
 ## Wesentliche Quellen
 
 Abgerufen am 6. Dezember 2026. Beiträge aus Mailinglisten sind Fachdiskussion, keine Publikation. Die vollständige Liste steht in `QUELLEN.md` im Repository.
@@ -84,6 +102,8 @@ Abgerufen am 6. Dezember 2026. Beiträge aus Mailinglisten sind Fachdiskussion, 
 - ONCD, NSA, CISA: Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities, 2.12.2026. <https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf>
 - Executive Order 14412: Securing the Nation Against Advanced Cryptographic Attacks, 22.6.2026. <https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/>
 - NIS Cooperation Group: Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography (EU), 2025. <https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography>
+- BSI: Quantentechnologien und Post-Quanten-Kryptografie (Empfehlung zum hybriden Einsatz). <https://bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Quantentechnologien-und-Post-Quanten-Kryptografie/quantentechnologien-und-post-quanten-kryptografie.html>
+- NSA: Cybersecurity Advisories & Guidance, u. a. „Post-quantum questions to ask your vendors“ (4.11.2026). <https://www.nsa.gov/Cybersecurity/Cybersecurity-Advisories-Guidance/>
 
 ### Technik und Umsetzung
 
