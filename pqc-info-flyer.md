@@ -3,7 +3,7 @@ title: "KI-gestützte Kryptoanalyse: Lage und Ziele bis Mitte 2027"
 author: "Prof. Dr. Martin Becke, HAW Hamburg -- mit Unterstützung von Claude (Anthropic)"
 date: "Stichtag 6.12.2026"
 lang: de-DE
-status: "**Nur zur Information -- noch nicht reviewed.** Szenario-Annahmen, keine bestätigten Angriffsdaten. Ziel: das Wesentliche auf einer DIN-A4-Seite. Quellen: Seite 2. Aktuell: [github.com/scimbe/pqc-info-flyer](https://github.com/scimbe/pqc-info-flyer)"
+status: "**Nur zur Information -- noch nicht reviewed.** Szenario-Annahmen, keine bestätigten Angriffsdaten. Ziel: das Wesentliche auf einer DIN-A4-Seite; Seite 2: Schutzziele, Seite 3: Quellen. Aktuell: [github.com/scimbe/pqc-info-flyer](https://github.com/scimbe/pqc-info-flyer)"
 ---
 
 ## Sachstand am Stichtag
@@ -37,6 +37,42 @@ WebPKI, Certificate Transparency, DNSSEC (Algorithmus 13 = P-256), Code- und Fir
 **Ziel Mitte 2027:** P-256-CA-Ketten vor dem 15.03.2027 ersetzt; Serverschlüssel übergangsweise RSA-3072 oder P-384; PQ-Vertrauensanker (ML-DSA oder hashbasiert, doppelt signiert) ausgerollt; SSH-Schlüssel ssh-mldsa44-ed25519; Merkle Tree Certificates (MTC) vorbereitet.
 
 **Fristen:** Q3 2027 Chrome: Root-Store nur für MTC · Ende 2030 EU: Hochrisiko-Systeme migriert · Ende 2030/2031 USA (EO 14412, Hochwert-Systeme): PQ-Schlüsseleinigung bzw. PQ-Signaturen.
+
+<!-- neue-seite -->
+
+## Was bedeutet das für Vertraulichkeit, Integrität und Identität?
+
+Die drei Schutzziele hängen an unterschiedlichen kryptografischen Bausteinen. Die NSA-Inventarliste nennt ausschließlich Public-Key-Verfahren, also Schlüsselaustausch und Signaturen; symmetrische Verschlüsselung wie AES und Hashfunktionen stehen nicht darauf.
+
+| Schutzziel | Baustein | Folge, wenn die Mathematik bricht | Rückwirkend? |
+|:-----------------|:---------------------------|:------------------------------------|:--------------------|
+| Vertraulichkeit | Schlüsselaustausch (z. B. X25519), danach AES | Mitgeschnittene Sitzungen werden lesbar | Ja |
+| Integrität | Signaturen auf Updates, Firmware, DNS, Routen | Manipulierte Software und Daten gelten als echt | Nein, aber alte Signaturen verlieren Beweiskraft |
+| Identität | Zertifikate und Schlüssel von CAs, Servern, Geräten, Personen | Angreifer geben sich als Website, Server oder Person aus | Nein |
+
+### Vertraulichkeit -- was gesagt wurde, bleibt es geheim?
+
+Geheim bleibt ein Inhalt, solange niemand den Sitzungsschlüssel berechnen kann. Bricht der klassische Schlüsselaustausch, genügt ein Mitschnitt, und auch Jahre alte Aufzeichnungen werden lesbar. Forward Secrecy hilft dagegen nicht: Sie verhindert nur, dass ein später gestohlener Schlüssel alte Sitzungen öffnet. Hybrider Schlüsselaustausch hält, solange ML-KEM hält. Szenario A erlaubt die Auswertung in der Breite, Szenario B die gezielte Auswertung wertvoller Mitschnitte.
+
+### Integrität -- ist es unverändert?
+
+Ob ein Update, ein DNS-Eintrag oder eine Routing-Freigabe unverändert vom Absender stammt, belegt eine Signatur. Wer Signaturen fälschen kann, schleust manipulierte Software oder Antworten als echt ein. Innerhalb einer Sitzung sichern symmetrische Prüfwerte (AEAD) die Daten, allerdings nur, wenn die Gegenstelle die richtige ist. Alte Signaturen werden nicht falsch, verlieren aber Beweiskraft, sobald Fälschungen nicht mehr unterscheidbar sind. Langfristige Archive brauchen deshalb rechtzeitig neue Zeitstempel oder Signaturen mit PQ-Verfahren.
+
+### Identität -- ist das Gegenüber, wer es vorgibt?
+
+Zertifikate belegen, wer am anderen Ende ist. Öffentliche Schlüssel sind absichtlich öffentlich; bricht das zugrunde liegende Problem, lässt sich im ungünstigsten Fall daraus der private Schlüssel berechnen. Dann kann sich ein Angreifer als Website, Update-Server oder SSH-Nutzer ausgeben und den Schlüsselaustausch selbst führen. Damit fällt auch die Vertraulichkeit, trotz Hybrid. In Szenario B lohnt der Aufwand vor allem bei langlebigen Wurzel-, CA- und Herstellerschlüsseln: Eine Berechnung wirkt auf alles, was diesem Schlüssel vertraut.
+
+### Folgerung
+
+Unwiderruflich rückwirkend trifft es nur die Vertraulichkeit. Integrität und Identität fallen erst, wenn Fälschungen praktikabel werden, dann aber umfassend. Die Identität ist dabei die Voraussetzung der beiden anderen Ziele. Bis Mitte 2027 heißt das: Hybride Schlüsselaustausche schließen die Mitschnitt-Lücke, und der Tausch von Signaturschlüsseln und Vertrauensankern muss beginnen, solange die Update-Kanäle noch vertrauenswürdig sind.
+
+### Prüffragen für die eigene Organisation
+
+- Welche Daten müssen über Jahre vertraulich bleiben, und laufen sie bereits über hybride Verbindungen?
+- Welche Signaturschlüssel und Vertrauensanker sind langlebig oder fest in Hardware verbaut?
+- Wo hängen Zertifikatsketten an P-256-CA-Schlüsseln (Chrome-Frist: 15.03.2027)?
+
+<!-- neue-seite -->
 
 ## Wesentliche Quellen
 

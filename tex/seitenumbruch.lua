@@ -1,8 +1,8 @@
--- Pandoc-Lua-Filter: Die Quellen beginnen immer auf Seite 2.
--- Vor der Ueberschrift "Wesentliche Quellen" wird ein Seitenumbruch eingefuegt.
--- So bleibt das Markdown auf GitHub sauber lesbar (keine Sondersyntax noetig).
-function Header(el)
-  if el.identifier == "wesentliche-quellen" then
-    return { pandoc.RawBlock("latex", "\\clearpage"), el }
+-- Pandoc-Lua-Filter: Seitenumbrueche aus dem Markdown.
+-- Ein HTML-Kommentar <!-- neue-seite --> beginnt im PDF eine neue Seite.
+-- Auf GitHub ist der Kommentar unsichtbar, das Markdown bleibt sauber lesbar.
+function RawBlock(el)
+  if el.format:match("html") and el.text:match("<!%-%-%s*neue%-seite%s*%-%->") then
+    return pandoc.RawBlock("latex", "\\clearpage")
   end
 end

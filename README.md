@@ -17,9 +17,11 @@
 
 ## Ziel des Flyers
 
-Alle wesentlichen Punkte stehen auf **einer DIN-A4-Seite** (Seite 1). Seite 2 enthält nur die
-wesentlichen Quellen. Der Build prüft dieses Ziel automatisch: Läuft Seite 1 über, rutschen die
-Quellen auf Seite 3 und der Build schlägt fehl. Gekürzt wird der Text, nicht die Schrift (11 pt).
+Alle wesentlichen Punkte stehen auf **einer DIN-A4-Seite** (Seite 1). Seite 2 erklärt für
+fachnahe Leser, was die Lage für **Vertraulichkeit, Integrität und Identität** bedeutet. Seite 3
+enthält nur die wesentlichen Quellen. Der Build prüft dieses Ziel automatisch: Läuft eine Seite
+über, entstehen mehr als drei Seiten und der Build schlägt fehl. Gekürzt wird der Text, nicht die
+Schrift (11 pt).
 
 ## Inhalt in Kürze
 
@@ -30,6 +32,9 @@ Quellen auf Seite 3 und der Build schlägt fehl. Gekürzt wird der Text, nicht d
   Szenario B (nur mit sehr großen Rechenressourcen berechenbar).
 - **Drei Punkte:** (1) Schlüsselaustausch, (2) exponierte Systeme, (3) Signaturen,
   jeweils mit Befund und Ziel für Mitte 2027.
+- **Schutzziele (Seite 2):** Rückwirkend trifft es nur die Vertraulichkeit; Integrität und
+  Identität fallen erst mit praktikablen Fälschungen, dann aber umfassend. Die Identität ist die
+  Voraussetzung der beiden anderen Ziele.
 
 ## Aufbau des Repositorys
 
@@ -38,13 +43,14 @@ Quellen auf Seite 3 und der Build schlägt fehl. Gekürzt wird der Text, nicht d
 | `pqc-info-flyer.md` | Inhalt des Flyers (Markdown, einzige inhaltliche Quelle) |
 | `QUELLEN.md` | Vollständige Quellenliste mit Einordnung |
 | `tex/flyer-template.tex` | Pandoc-Vorlage: Layout, DIN A4, 11 pt |
-| `tex/seitenumbruch.lua` | Setzt die Quellen auf Seite 2 |
-| `build.sh` | Markdown → LaTeX → PDF, prüft 2 Seiten im Format DIN A4 |
+| `tex/seitenumbruch.lua` | Macht aus `<!-- neue-seite -->` im Markdown einen Seitenumbruch |
+| `build.sh` | Markdown → LaTeX → PDF, prüft 3 Seiten im Format DIN A4 |
 | `.github/workflows/build.yml` | Baut bei jedem Push auf `main` und veröffentlicht ein Release |
 
 ## Prozess
 
 1. Änderungen erfolgen ausschließlich in `pqc-info-flyer.md` (Inhalt) oder unter `tex/` (Layout).
+   Seitenumbrüche werden im Markdown mit `<!-- neue-seite -->` gesetzt (auf GitHub unsichtbar).
 2. Ein Push auf `main` startet den Workflow: Pandoc erzeugt `pqc-info-flyer.tex`, pdflatex das PDF.
 3. `build.sh` prüft das Seitenziel. Bei Erfolg entsteht ein Release mit festen Dateinamen;
    der Permalink oben zeigt danach auf diese Fassung.

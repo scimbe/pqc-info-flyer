@@ -2,14 +2,15 @@
 # Baut den Info-Flyer: Markdown -> LaTeX -> PDF.
 # Prueft danach das Ziel des Flyers:
 #   Seite 1 = alle wesentlichen Punkte auf einer DIN-A4-Seite,
-#   Seite 2 = nur die wesentlichen Quellen.
-# Laeuft Seite 1 ueber, rutschen die Quellen auf Seite 3 und der Build schlaegt fehl.
+#   Seite 2 = Bedeutung fuer Vertraulichkeit, Integritaet, Identitaet,
+#   Seite 3 = nur die wesentlichen Quellen.
+# Laeuft eine Seite ueber, entstehen mehr als 3 Seiten und der Build schlaegt fehl.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 NAME="pqc-info-flyer"
 OUT="build"
-SOLL_SEITEN=2
+SOLL_SEITEN=3
 VERSION="${FLYER_VERSION:-lokaler Build $(date +%Y-%m-%d)}"
 
 mkdir -p "$OUT"
@@ -38,8 +39,8 @@ FORMAT=$(pdfinfo "$NAME.pdf" | awk -F': *' '/^Page size:/ {print $2}')
 echo "Seiten: $PAGES | Format: $FORMAT"
 
 if [ "$PAGES" -ne "$SOLL_SEITEN" ]; then
-  echo "FEHLER: Ziel verfehlt. Erwartet: Seite 1 Flyer, Seite 2 Quellen (= $SOLL_SEITEN Seiten), erzeugt: $PAGES Seiten." >&2
-  echo "Seite 1 ist zu lang, wenn die Quellen nicht auf Seite 2 beginnen. Bitte Text kuerzen, nicht die Schrift verkleinern." >&2
+  echo "FEHLER: Ziel verfehlt. Erwartet: Seite 1 Flyer, Seite 2 Schutzziele, Seite 3 Quellen (= $SOLL_SEITEN Seiten), erzeugt: $PAGES Seiten." >&2
+  echo "Eine Seite ist zu lang, wenn der naechste Teil nicht auf der folgenden Seite beginnt. Bitte Text kuerzen, nicht die Schrift verkleinern." >&2
   exit 1
 fi
 case "$FORMAT" in

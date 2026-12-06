@@ -1,6 +1,7 @@
 % Pandoc-Vorlage fuer den Info-Flyer.
 % Seite 1: der Flyer (Ziel: alle wesentlichen Punkte auf einer DIN-A4-Seite).
-% Seite 2: nur die wesentlichen Quellen (Seitenumbruch per tex/seitenumbruch.lua).
+% Seite 2: Vertraulichkeit, Integritaet, Identitaet; Seite 3: wesentliche Quellen.
+% Seitenumbrueche: <!-- neue-seite --> im Markdown (tex/seitenumbruch.lua).
 % Aufruf ueber build.sh (Markdown -> LaTeX -> PDF).
 \documentclass[11pt,a4paper]{article}
 
@@ -31,6 +32,12 @@
 \setlist{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.2em}
 \setlist[itemize]{label=\textcolor{akzent}{\textbullet}}
 \providecommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+
+% Tabellen aus Pandoc (pipe tables -> longtable)
+\usepackage{longtable,booktabs,array}
+\usepackage{calc}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{3pt}
+\renewcommand{\arraystretch}{1.15}
 
 \usepackage{titlesec}
 \setcounter{secnumdepth}{0}
