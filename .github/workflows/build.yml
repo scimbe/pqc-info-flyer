@@ -1,0 +1,66 @@
+name: Flyer bauen und veröffentlichen
+
+# Baut bei jeder Änderung am Inhalt oder am Layout:
+#   pqc-info-flyer.md -> LaTeX -> PDF (Pandoc + pdflatex)
+# Prüft das Ziel (Seite 1 Flyer, Seite 2 Quellen, DIN A4) und veröffentlicht
+# ein Release mit festen Dateinamen. Dadurch zeigt der Permalink
+#   https://github.com/<owner>/<repo>/releases/latest/download/pqc-info-flyer.pdf
+# immer auf die aktuelle Fassung.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pqc-info-flyer.md'
+      - 'tex/**'
+      - 'build.sh'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flyer-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Werkzeuge installieren (Pandoc, TeX Live mit deutscher Silbentrennung)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pandoc lmodern poppler-utils \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-lang-german
+
+      - name: PDF bauen und Seitenziel prüfen
+        run: |
+          export FLYER_VERSION="Build ${GITHUB_RUN_NUMBER} vom $(date -u +%d.%m.%Y), ${GITHUB_SHA::7}"
+          bash ./build.sh
+
+      - name: Artefakte sichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: pqc-info-flyer
+          path: |
+            build/pqc-info-flyer.pdf
+            build/pqc-info-flyer.tex
+
+      - name: Release veröffentlichen (Permalink auf die aktuelle Fassung)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(date -u +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" \
+            build/pqc-info-flyer.pdf \
+            build/pqc-info-flyer.tex \
+            --target "$GITHUB_SHA" \
+            --title "Info-Flyer $TAG" \
+            --notes "Automatisch erzeugt aus pqc-info-flyer.md (Commit ${GITHUB_SHA::7}). Nur zur Information, noch nicht reviewed." \
+            --latest
