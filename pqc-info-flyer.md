@@ -42,21 +42,21 @@ WebPKI, Certificate Transparency, DNSSEC (Algorithmus 13 = P-256), Code- und Fir
 
 ## Was bedeutet das für Vertraulichkeit, Integrität und Identität?
 
-Die drei Schutzziele hängen an unterschiedlichen kryptografischen Bausteinen. Die NSA-Inventarliste nennt ausschließlich Public-Key-Verfahren, also Schlüsselaustausch und Signaturen; symmetrische Verschlüsselung wie AES und Hashfunktionen stehen nicht darauf.
+Die drei Schutzziele hängen an unterschiedlichen Bausteinen. Die NSA-Inventarliste nennt nur Public-Key-Verfahren; eine Entwarnung für symmetrische Verfahren ist das nicht. KI-gestützte Kryptoanalyse zielt auch auf AES: Im Juli 2026 beschleunigte Anthropic einen Angriff auf AES-128 mit 7 statt 10 Runden um das 200- bis 800-Fache, das volle AES ist nicht betroffen. Für Hashfunktionen spricht, dass laut Statement die NIST-PQC-Standards nicht betroffen sind, darunter das rein hashbasierte SLH-DSA. Langfristig gelten AES-256 und SHA-384/512 (CNSA 2.0).
 
 | Schutzziel | Baustein | Folge, wenn die Mathematik bricht | Rückwirkend? |
 |:-----------------|:---------------------------|:------------------------------------|:--------------------|
 | Vertraulichkeit | Schlüsselaustausch (z. B. X25519), danach AES | Mitgeschnittene Sitzungen werden lesbar | Ja |
-| Integrität | Signaturen auf Updates, Firmware, DNS, Routen | Manipulierte Software und Daten gelten als echt | Nein, aber alte Signaturen verlieren Beweiskraft |
+| Integrität | Signaturen auf Updates, Firmware, DNS, Routen | Manipulierte Software und Daten gelten als echt | Nein; Beweiskraft alter Signaturen sinkt |
 | Identität | Zertifikate und Schlüssel von CAs, Servern, Geräten, Personen | Angreifer geben sich als Website, Server oder Person aus | Nein |
 
 ### Vertraulichkeit -- was gesagt wurde, bleibt es geheim?
 
-Geheim bleibt ein Inhalt, solange niemand den Sitzungsschlüssel berechnen kann. Bricht der klassische Schlüsselaustausch, genügt ein Mitschnitt, und auch Jahre alte Aufzeichnungen werden lesbar. Forward Secrecy hilft dagegen nicht: Sie verhindert nur, dass ein später gestohlener Schlüssel alte Sitzungen öffnet. Hybrider Schlüsselaustausch hält, solange ML-KEM hält. Szenario A erlaubt die Auswertung in der Breite, Szenario B die gezielte Auswertung wertvoller Mitschnitte.
+Bricht der klassische Schlüsselaustausch, genügt ein Mitschnitt, und auch Jahre alte Aufzeichnungen werden lesbar. Forward Secrecy hilft dagegen nicht: Sie verhindert nur, dass ein später gestohlener Schlüssel alte Sitzungen öffnet. Hybrider Schlüsselaustausch hält, solange ML-KEM hält. Szenario A erlaubt die Auswertung in der Breite, Szenario B die gezielte Auswertung wertvoller Mitschnitte.
 
 ### Integrität -- ist es unverändert?
 
-Ob ein Update, ein DNS-Eintrag oder eine Routing-Freigabe unverändert vom Absender stammt, belegt eine Signatur. Wer Signaturen fälschen kann, schleust manipulierte Software oder Antworten als echt ein. Innerhalb einer Sitzung sichern symmetrische Prüfwerte (AEAD) die Daten, allerdings nur, wenn die Gegenstelle die richtige ist. Alte Signaturen werden nicht falsch, verlieren aber Beweiskraft, sobald Fälschungen nicht mehr unterscheidbar sind. Langfristige Archive brauchen deshalb rechtzeitig neue Zeitstempel oder Signaturen mit PQ-Verfahren.
+Ob ein Update, ein DNS-Eintrag oder eine Routing-Freigabe unverändert vom Absender stammt, belegt eine Signatur. Wer Signaturen fälschen kann, schleust manipulierte Software oder Antworten als echt ein. Innerhalb einer Sitzung sichern symmetrische Prüfwerte (AEAD) die Daten, allerdings nur, wenn die Gegenstelle die richtige ist. Alte Signaturen werden nicht falsch, verlieren aber Beweiskraft, sobald Fälschungen nicht mehr unterscheidbar sind. Archive brauchen daher rechtzeitig neue Zeitstempel (Seite 3, Punkt 7).
 
 ### Identität -- ist das Gegenüber, wer es vorgibt?
 
@@ -64,7 +64,7 @@ Zertifikate belegen, wer am anderen Ende ist. Öffentliche Schlüssel sind absic
 
 ### Folgerung
 
-Unwiderruflich rückwirkend trifft es nur die Vertraulichkeit. Integrität und Identität fallen erst, wenn Fälschungen praktikabel werden, dann aber umfassend. Die Identität ist dabei die Voraussetzung der beiden anderen Ziele. Bis Mitte 2027 heißt das: Hybride Schlüsselaustausche schließen die Mitschnitt-Lücke, und der Tausch von Signaturschlüsseln und Vertrauensankern muss beginnen, solange die Update-Kanäle noch vertrauenswürdig sind.
+Unwiderruflich rückwirkend trifft es nur die Vertraulichkeit. Integrität und Identität fallen erst, wenn Fälschungen praktikabel werden, dann aber umfassend. Die Identität ist dabei die Voraussetzung der beiden anderen Ziele. Hybride Schlüsselaustausche schließen die Mitschnitt-Lücke; der Tausch von Signaturschlüsseln und Vertrauensankern muss beginnen, solange die Update-Kanäle noch vertrauenswürdig sind.
 
 ### Prüffragen für die eigene Organisation
 
@@ -79,7 +79,7 @@ Unwiderruflich rückwirkend trifft es nur die Vertraulichkeit. Integrität und I
 1. **Inventar zuerst, Verantwortliche benennen.** Ohne Kryptoinventar (Verfahren, Schlüssel, Lebensdauer, Hersteller, Abhängigkeiten) und klare Zuständigkeit ist keine Migration planbar. EU-Frist für Inventar und erste Schritte: Ende 2026.
 2. **Aktuelle Systeme auf die neuen Standards umstellen, hybrid statt rein.** Schlüsselaustausch mit ML-KEM (FIPS 203) plus klassischem Partner, bei hohem Schutzbedarf mit P-384 statt X25519; Signaturen mit ML-DSA (FIPS 204) oder hashbasiert (SLH-DSA, LMS/XMSS). Wo PQ-Signaturen noch fehlen, übergangsweise RSA-3072 oder P-384. Dauerhaft entscheidend ist Krypto-Agilität: Verfahren müssen per Konfiguration austauschbar sein, denn die nächste Schwäche kann jedes Verfahren treffen, auch die neuen.
 3. **Legacy-Systeme erfassen, ersetzen oder befristet kapseln.** Ein PQ-fähiger Tunnel (IPsec/IKEv2 oder TLS 1.3 mit ML-KEM, WireGuard mit PSK) schützt nur die Strecke zwischen den Tunnelenden vor Mitschnitten. Signaturen, Firmware und gespeicherte Daten des Altsystems bleiben klassisch, und die Strecke bis zum Tunnelende muss lokal geschützt sein. Der Tunnel ist daher eine Brücke mit Enddatum, ergänzt um Segmentierung und die Erkennung schwacher Kryptografie im Netz.
-4. **Altdaten und altes Schlüsselmaterial bewerten.** Gefährdet sind Daten, deren Schlüssel klassisch verpackt oder ausgetauscht wurden (z. B. PGP, S/MIME, Backups mit Public-Key-Verschlüsselung); rein symmetrisch mit AES-256 verschlüsselte Bestände stehen nicht auf der NSA-Liste. Eigene Bestände mit neuem Datenschlüssel und PQ-fähiger Verpackung umschlüsseln, danach alte Schlüssel und Kopien einschließlich Backups vernichten; Aufbewahrungspflichten beachten. Grenze: **Was bereits übertragen oder bei Dritten gespeichert ist, lässt sich nicht zurückholen und gilt als potenziell offengelegt.**
+4. **Altdaten und altes Schlüsselmaterial bewerten.** Gefährdet sind Daten, deren Schlüssel klassisch verpackt oder ausgetauscht wurden (z. B. PGP, S/MIME, Backups mit Public-Key-Verschlüsselung); rein symmetrisch mit AES-256 verschlüsselte Bestände nennt keine Quelle als betroffen; AES-128-Bestände mit langer Vertraulichkeit vorsorglich auf AES-256 heben. Eigene Bestände mit neuem Datenschlüssel und PQ-fähiger Verpackung umschlüsseln, danach alte Schlüssel und Kopien einschließlich Backups vernichten; Aufbewahrungspflichten beachten. Beim Umverpacken die bekannten Fallstricke von AES Key Wrap meiden, etwa einen gemeinsamen Schlüssel für KW und KWP. Grenze: **Was bereits übertragen oder bei Dritten gespeichert ist, lässt sich nicht zurückholen und gilt als potenziell offengelegt.**
 5. **Geheimnisse rotieren.** Passwörter, API-Tokens und Langzeitschlüssel ersetzen, die je über rein klassisch geschützte Kanäle liefen.
 6. **Vertrauensanker vorziehen.** PQ-Wurzel- und Herstellerschlüssel jetzt über die noch vertrauenswürdigen Update-Kanäle verteilen, Firmware doppelt signieren, P-256-CA-Ketten vor dem 15.03.2027 ersetzen, nicht aktualisierbare Hardware-Anker in den Austausch einplanen.
 7. **Beweiskraft signierter Archive erhalten.** Rechtzeitig nachsignieren oder neu zeitstempeln (z. B. nach BSI TR-03125, TR-ESOR).
@@ -101,6 +101,7 @@ Abgerufen am 6. Dezember 2026. Beiträge aus Mailinglisten sind Fachdiskussion, 
 - OpenAI und Anthropic: Joint statement on recent advances in cryptography, 5.12.2026. <https://openai.com/index/joint-statement-recent-advances-cryptography/>
 - ONCD, NSA, CISA: Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities, 2.12.2026. <https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf>
 - Executive Order 14412: Securing the Nation Against Advanced Cryptographic Attacks, 22.6.2026. <https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/>
+- NSA: CNSA 2.0 and Quantum Computing FAQ (AES-256, SHA-384/512, LMS/XMSS). <https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/1/CSI_CNSA_2.0_FAQ_.PDF>
 - NIS Cooperation Group: Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography (EU), 2025. <https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography>
 - BSI: Quantentechnologien und Post-Quanten-Kryptografie (Empfehlung zum hybriden Einsatz). <https://bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Quantentechnologien-und-Post-Quanten-Kryptografie/quantentechnologien-und-post-quanten-kryptografie.html>
 - NSA: Cybersecurity Advisories & Guidance, u. a. „Post-quantum questions to ask your vendors“ (4.11.2026). <https://www.nsa.gov/Cybersecurity/Cybersecurity-Advisories-Guidance/>
@@ -115,6 +116,8 @@ Abgerufen am 6. Dezember 2026. Beiträge aus Mailinglisten sind Fachdiskussion, 
 
 ### Einordnung und Fachdiskussion (keine Publikationen)
 
+- Anthropic: Discovering cryptographic weaknesses with Claude (HAWK, AES-128 mit 7 Runden), 28.7.2026. <https://www.anthropic.com/research/discovering-cryptographic-weaknesses>
+- IRTF CFRG, J. Mattsson: Revisiting AES Key Wrap, 3.12.2026. <https://mailarchive.ietf.org/arch/msg/cfrg/ex-JiT9NJ5PJgufYS6W6baYoPr8/>
 - F. Valsorda: Lesart der NSA-Empfehlung zu 256-Bit-Kurven, 3.12.2026. <https://words.filippo.io/nsa-advisory/>
 - IETF TLS, J. Mattsson: MLKEM768X448 code point requested, 5.12.2026. <https://mailarchive.ietf.org/arch/msg/tls/a3qAbXYHfMbbuLJJWQSW4Z-2X0o/>
 - IETF TLS, J. Mattsson: Updating the TLS Mandatory-to-Implement Algorithms, 5.12.2026. <https://mailarchive.ietf.org/arch/msg/tls/f9iMm3O_dVw9C_aYXBIKaKpPDdA/>

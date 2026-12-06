@@ -30,6 +30,9 @@ Kennzeichnung: **P** = Primärquelle, **S** = Sekundärquelle (Bericht über ein
 |---|---|---|
 | D | F. Valsorda: Lesart der NSA-Empfehlung, 3.12.2026. <https://words.filippo.io/nsa-advisory/> | 256-Bit-Kurven (P-256, X25519, Ed25519) wahrscheinlich geschwächt; Interpretation, nicht bestätigt |
 | D | S. Bellovin: The NSA's New Advisory on Encryption Algorithms, 3.12.2026. <https://www.cs.columbia.edu/~smb/blog/2026-12/2026-12-03.html> | Zweite fachliche Lesart in dieselbe Richtung |
+| P | Anthropic: Discovering cryptographic weaknesses with Claude, 28.7.2026. <https://www.anthropic.com/research/discovering-cryptographic-weaknesses> | KI-gestützte Kryptoanalyse auch gegen AES: Angriff auf AES-128 mit 7 von 10 Runden 200- bis 800-fach beschleunigt, volles AES nicht betroffen (Seite 2) |
+| S | The Hacker News: Bericht zum Anthropic-Post vom 28.7.2026. <https://www.thehackernews.com/2026/07/claude-ai-just-cracked-post-quantum.html> | Einordnung: reduzierte Rundenzahl, unpraktikable Zahl gewählter Klartexte, keine Änderung an Produktivsoftware nötig |
+| P | NSA: CNSA 2.0 and Quantum Computing FAQ. <https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/1/CSI_CNSA_2.0_FAQ_.PDF> | AES-256, SHA-384/512 sowie LMS/XMSS für Firmware-Signaturen (Seite 2 und 3) |
 | S | Neoteo: Einordnung der Gitter-Papiere von Anthropic (30.11.2026) und der CIRG-Bewertung. <https://www.neoteo.com/en/anthropics-post-quantum-encryption-result-explained> | Abgrenzung: theoretisches Ergebnis, kein praktischer Angriff auf ML-KEM/ML-DSA |
 
 ## Technik und Umsetzung
@@ -57,4 +60,5 @@ Kennzeichnung: **P** = Primärquelle, **S** = Sekundärquelle (Bericht über ein
 | D | J. Mattsson: Updating the TLS Mandatory-to-Implement Algorithms, 5.12.2026. <https://mailarchive.ietf.org/arch/msg/tls/f9iMm3O_dVw9C_aYXBIKaKpPDdA/> | Neue Pflichtalgorithmen auf Basis von ML-KEM/ML-DSA |
 | D | E. Nygren: Revisiting explicit TLS 1.2 deprecation, 5.12.2026. <https://mailarchive.ietf.org/arch/msg/tls/1qp5sUqdDd6HfEWcfEHMxtv4sDE/> | Ausdrückliche Abkündigung von TLS 1.2 |
 | D | D. J. Bernstein: Beschwerde an die IESG zu draft-ietf-tls-mlkem und draft-ietf-tls-mldsa, 5.12.2026. <https://mailarchive.ietf.org/arch/msg/tls/ieNuUp-cZUN2VGWKaG54mCSw2bU/> | Einwand gegen reine PQ-Verfahren ohne klassische Komponente |
+| D | IRTF CFRG, J. Mattsson: Revisiting AES Key Wrap (Preprint eprint 2026/2636), 3.12.2026. <https://mailarchive.ietf.org/arch/msg/cfrg/ex-JiT9NJ5PJgufYS6W6baYoPr8/> | Keine praktischen Angriffe auf AES-KW/KWP, aber Fallstricke in der Nutzung, z. B. gemeinsamer Schlüssel für KW und KWP (Seite 3, Punkt 4) |
 | D | IRTF CFRG, N. Sullivan: Assessing the new lattice cryptanalysis result and next steps, 1.12.2026. <https://mailarchive.ietf.org/arch/msg/cfrg/jH4kiu2Jaz9KFMCz3y-ygEdKm7E/> | Nächste Schritte der CFRG nach den Gitter-Papieren (Kontext) |
